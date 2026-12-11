@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المختبر التفاعلي للتحويلات الهندسية - الدروس الأربعة</title>
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل خط Tajawal العربي -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .canvas-container {
+            touch-action: none;
+        }
+        .tab-active {
+            background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+            color: white;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+            border-color: transparent;
+        }
+        /* إخفاء شريط التمرير مع السماح بالتمرير السلس */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+
+    <style id="homework-portal-theme">
+        :root { --portal-purple:#7c3aed; --portal-purple-deep:#5b21b6; --portal-violet-ink:#312e81; --portal-teal:#0f766e; --portal-teal-deep:#115e59; --portal-lilac:#f5f3ff; --portal-line:#ddd6fe; --portal-ink:#1e1b4b; }
+        html { background:#f5f3ff; }
+        html, body { max-width:100%; overflow-x:hidden; overscroll-behavior-x:none; }
+        body { color:var(--portal-ink); background:radial-gradient(ellipse at 12% 0%,#ede9fe 0,transparent 42%),radial-gradient(ellipse at 92% 85%,#ccfbf1 0,transparent 38%),linear-gradient(145deg,#f8fafc 0%,#f5f3ff 55%,#f0fdfa 100%); }
+        .page-shell { border:1px solid rgba(196,181,253,.72); border-radius:22px; background:rgba(255,255,255,.96); box-shadow:0 18px 44px rgba(49,46,129,.11),0 3px 10px rgba(15,118,110,.06); }
+        .lesson-tabs { background:linear-gradient(135deg,#f5f3ff,#f0fdfa); border-color:var(--portal-line); border-radius:15px; box-shadow:inset 0 1px 0 rgba(255,255,255,.9); }
+        .tab-btn { min-height:36px; border-radius:11px; letter-spacing:-.1px; }
+        .tab-btn:not(.tab-active) { color:#475569!important; border-color:#e2e8f0!important; }
+        .tab-btn:not(.tab-active):hover { color:var(--portal-purple-deep)!important; background:#faf5ff!important; border-color:#c4b5fd!important; }
+        .tab-active { background:linear-gradient(135deg,var(--portal-purple) 0%,var(--portal-purple-deep) 100%)!important; color:#fff!important; box-shadow:0 5px 13px rgba(124,58,237,.24),inset 0 1px 0 rgba(255,255,255,.2)!important; }
+        .tool-strip { background:linear-gradient(110deg,#faf5ff,#f0fdfa)!important; border-color:#e2d9fb!important; border-radius:14px!important; }
+        .tool-strip button { transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease; }
+        .tool-strip button:not(#btn-custom-draw):not(#btn-quiz-mode):not([title="تشغيل الحركة"]):hover { border-color:#c4b5fd!important; color:var(--portal-purple-deep)!important; box-shadow:0 3px 9px rgba(91,33,182,.09); transform:translateY(-1px); }
+        #btn-custom-draw { background:linear-gradient(135deg,#7c3aed,#5b21b6)!important; box-shadow:0 3px 9px rgba(124,58,237,.2); }
+        #btn-quiz-mode { box-shadow:0 2px 7px rgba(217,119,6,.09); }
+        .grid-card { border-color:#d8d2f2!important; border-radius:17px!important; box-shadow:inset 0 1px 0 #fff,0 5px 17px rgba(49,46,129,.055); background-image:radial-gradient(circle at 50% 50%,rgba(245,243,255,.22),transparent 65%); }
+        .lesson-controls-shell { background:linear-gradient(150deg,#fff 0%,#faf9ff 66%,#f0fdfa 100%)!important; border-color:#e2d9fb!important; border-radius:17px!important; box-shadow:0 5px 16px rgba(49,46,129,.06); }
+        .lesson-controls-shell .bg-white { box-shadow:0 1px 3px rgba(49,46,129,.035); }
+        .ref-btn.border-2.border-blue-600,.rot-btn.border-2.border-blue-600,.k-btn.border-2.border-blue-600 { border-color:var(--portal-purple)!important; background:#f5f3ff!important; color:var(--portal-purple-deep)!important; box-shadow:0 2px 7px rgba(124,58,237,.12); }
+        #btn-rot-dir { background:#ccfbf1!important; color:var(--portal-teal-deep)!important; }
+        #btn-rot-dir:hover { background:#99f6e4!important; }
+        #trans-dx-badge { color:var(--portal-purple-deep)!important; }
+        #trans-dy-badge { color:var(--portal-teal)!important; }
+        #select-dilation-center:focus { outline:2px solid #c4b5fd; border-color:var(--portal-purple)!important; }
+        #rule-verbal { color:var(--portal-teal-deep)!important; }
+        #rule-formula { color:var(--portal-violet-ink)!important; }
+        #draw-floating-hint { background:rgba(91,33,182,.96)!important; }
+        #draw-floating-hint button { color:var(--portal-purple-deep)!important; }
+        #coord-tooltip { background:rgba(49,46,129,.88)!important; }
+        #grid-view-reset { border-color:#ddd6fe!important; background:rgba(255,255,255,.95)!important; color:#5b21b6!important; backdrop-filter:blur(6px); }
+        #grid-view-reset:active { transform:scale(.97); }
+        .coords-section > div { border-color:#e2d9fb!important; border-radius:16px!important; box-shadow:0 8px 22px rgba(49,46,129,.075); }
+        .coords-section > div > div { background:linear-gradient(100deg,#f5f3ff,#f0fdfa)!important; }
+        #vertex-count-badge { background:#ede9fe!important; color:var(--portal-purple-deep)!important; }
+        #coords-table-body tr:nth-child(even) { background:#fcfbff; }
+        #coords-table-body tr:hover { background:#f5f3ff; }
+        #coords-table-body { font-size:16px!important; }
+        #coords-table-body td { padding:8px 4px!important; vertical-align:middle; }
+        .coords-section table thead th { font-size:14px!important; line-height:1.25; padding:8px 4px!important; }
+        .coordinate-pair { display:inline-flex; direction:rtl; align-items:center; justify-content:center; gap:2px; white-space:nowrap; font-size:16px; font-weight:900; line-height:1.35; unicode-bidi:isolate; }
+        .coordinate-value { direction:ltr; unicode-bidi:isolate; white-space:nowrap; }
+        .coordinate-separator { color:#64748b; font-size:14px; padding-inline:4px; }
+        .coordinate-bracket { color:#475569; font-size:16px; font-weight:900; }
+        #chk-helpers { accent-color:var(--portal-purple); }
+        #canvas-wrapper { width:min(100%,50vh)!important; height:min(100vw,50vh)!important; flex:0 0 auto!important; align-self:center; }
+        @supports (height:100dvh) { #canvas-wrapper { width:min(100%,50dvh)!important; height:min(100vw,50dvh)!important; } }
+        .page-shell { gap:4px!important; justify-content:flex-start!important; }
+        #rotation-angle-slider { accent-color:var(--portal-purple); touch-action:pan-x; }
+        .angle-scale { position:relative; height:16px; margin:0 7px; direction:ltr; }
+        .angle-tick { position:absolute; top:0; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; color:#64748b; font-size:9px; line-height:10px; }
+        .angle-tick::before { content:""; width:1px; height:4px; background:#94a3b8; }
+        .angle-tick.featured { color:var(--portal-purple-deep); font-weight:900; }
+        .angle-tick.featured::before { width:2px; height:6px; background:var(--portal-purple); }
+        .angle-tick.start { transform:none; }
+        .angle-tick.end { transform:translateX(-100%); }
+        #dilation-slider { accent-color:var(--portal-purple); touch-action:pan-x; }
+        .dilation-zones { display:flex; direction:ltr; height:16px; overflow:hidden; border-radius:999px; font-size:9px; font-weight:800; line-height:16px; text-align:center; }
+        .dilation-zones span:first-child { width:33.333%; color:#1d4ed8; background:#dbeafe; }
+        .dilation-zones span:last-child { width:66.667%; color:#0f766e; background:#ccfbf1; }
+        button,select { -webkit-tap-highlight-color:transparent; }
+        button:focus-visible,select:focus-visible,input:focus-visible { outline:3px solid rgba(124,58,237,.28); outline-offset:2px; }
+        @media(max-width:380px) { .page-shell { border-radius:17px; padding:7px!important; gap:5px!important; } .tab-btn { min-height:34px; } .lesson-controls-shell { padding:7px!important; } #coords-table-body td { padding:7px 2px!important; } .coordinate-pair { font-size:14px; gap:2px; } .coordinate-axis { font-size:10px; } }
+        @media (min-width:900px) and (min-height:560px) {
+            body { min-height:100dvh; }
+            .page-shell { display:grid!important; grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr); grid-template-rows:auto auto minmax(0,1fr); width:100%; max-width:1600px!important; min-height:100dvh; margin:0 auto; padding:14px!important; gap:10px!important; box-sizing:border-box; }
+            .page-shell > .lesson-tabs, .page-shell > .tool-strip { grid-column:1 / -1; }
+            .page-shell > .lesson-tabs { grid-row:1; }
+            .page-shell > .tool-strip { grid-row:2; }
+            #canvas-wrapper { grid-column:1; grid-row:3; width:100%!important; height:100%!important; min-height:0; align-self:stretch; }
+            .lesson-controls-shell { grid-column:2; grid-row:3; min-width:0; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+            .coords-section { max-width:1600px; margin:0 auto; }
+        }
+        @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition-duration:.01ms!important; } }
+    </style>
+
+    </head>
+<body class="bg-slate-100 text-slate-800 min-h-[100dvh] flex flex-col">
+
+    <!-- الشاشة الأولى المدمجة: تملأ 100dvh بالكامل بدون تمرير وتحتوي على الدروس + الشبكة + الخيارات والقاعدة -->
+    <div class="page-shell w-full max-w-lg mx-auto flex flex-col justify-start p-2 gap-1 bg-white shadow-sm">
+        
+        <!-- 1. شريط الدروس الأربعة (غير مثبت - صف واحد مدمج) -->
+        <nav class="lesson-tabs grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0" role="tablist">
+            <button onclick="switchLesson('reflection')" id="tab-reflection" class="tab-btn tab-active py-1.5 px-1 rounded-lg text-xs sm:text-sm font-extrabold transition-all text-center">
+                الانعكاس
+            </button>
+            <button onclick="switchLesson('translation')" id="tab-translation" class="tab-btn bg-white text-slate-700 py-1.5 px-1 rounded-lg text-xs sm:text-sm font-extrabold border border-slate-200 transition-all text-center">
+                الانسحاب
+            </button>
+            <button onclick="switchLesson('rotation')" id="tab-rotation" class="tab-btn bg-white text-slate-700 py-1.5 px-1 rounded-lg text-xs sm:text-sm font-extrabold border border-slate-200 transition-all text-center">
+                الدوران
+            </button>
+            <button onclick="switchLesson('dilation')" id="tab-dilation" class="tab-btn bg-white text-slate-700 py-1.5 px-1 rounded-lg text-xs sm:text-sm font-extrabold border border-slate-200 transition-all text-center">
+                التمدد
+            </button>
+        </nav>
+
+        <!-- 2. شريط الأشكال وأدوات الرسم المدمج -->
+        <div class="tool-strip flex items-center justify-between gap-1 bg-slate-50 px-1.5 py-1 rounded-xl border border-slate-200 shrink-0">
+            <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+                <button onclick="loadPreset('triangle')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-200 text-slate-700 active:bg-blue-50">مثلث</button>
+                <button onclick="loadPreset('square')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-200 text-slate-700 active:bg-blue-50">مربع</button>
+                <button onclick="loadPreset('pentagon')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-200 text-slate-700 active:bg-blue-50">خماسي</button>
+                <button onclick="startCustomDraw()" id="btn-custom-draw" class="px-2 py-1 rounded-lg text-[11px] font-extrabold bg-indigo-600 text-white flex items-center gap-0.5">
+                    <span>✎ ارسم</span>
+                </button>
+                <button onclick="undoLastVertex()" id="btn-undo" class="px-1.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-200 text-slate-600" title="تراجع">↩</button>
+            </div>
+
+            <div class="flex items-center gap-1 shrink-0">
+                <!-- زر اختبار الطلاب (إخفاء/إظهار الصورة) -->
+                <button onclick="toggleStudentQuizMode()" id="btn-quiz-mode" class="px-2 py-1 rounded-lg text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1">
+                    <span id="text-quiz-mode">👁 إخفاء</span>
+                </button>
+                <!-- زر إعادة تشغيل الحركة -->
+                <button onclick="triggerAnimation()" class="p-1 rounded-lg bg-emerald-600 text-white" title="تشغيل الحركة">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- 3. حاوية الشبكة الإحداثية (تتمدد لتأخذ المساحة المتاحة في الشاشة) -->
+        <div class="grid-card relative flex-1 min-h-0 w-full rounded-xl border border-slate-300 bg-white overflow-hidden canvas-container flex items-center justify-center" id="canvas-wrapper">
+            <canvas id="gridCanvas" class="w-full h-full"></canvas>
+            <button id="grid-view-reset" type="button" onclick="resetGridView()" title="إعادة ضبط التكبير والتحريك" aria-label="إعادة ضبط عرض المستوى" class="absolute top-1.5 left-1.5 z-10 rounded-lg border border-violet-200 bg-white/95 px-2 py-1 text-[10px] font-extrabold text-violet-800 shadow-sm">إعادة العرض · <span id="grid-zoom-label">١٠٠٪</span></button>
+
+            <!-- تنبيه صغير جداً عند الرسم الحر -->
+            <div id="draw-floating-hint" class="hidden absolute top-1.5 right-1.5 left-1.5 bg-indigo-600/95 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center justify-between shadow-md">
+                <span id="instruction-text">انقر على الشبكة لتحديد الرؤوس</span>
+                <button onclick="finishCustomDraw()" class="bg-white text-indigo-700 px-2 py-0.5 rounded font-black text-[11px]">إنهاء الشكل ✓</button>
+            </div>
+
+            <!-- مؤشر الإحداثيات اللحظي (أسفل اليسار) -->
+            <div id="coord-tooltip" class="pointer-events-none absolute bottom-1.5 left-1.5 bg-slate-900/80 text-white px-2 py-0.5 rounded-md text-[11px] font-bold" dir="ltr">
+                ( ٠ ، ٠ )
+            </div>
+
+            <!-- مفتاح الألوان وخطوط التوصيل (أسفل اليمين) -->
+            <div class="absolute bottom-1.5 right-1.5 flex items-center gap-2 bg-white/90 px-2 py-0.5 rounded-md border border-slate-200 text-[10px] font-extrabold">
+                <span class="text-blue-700">● الأصل</span>
+                <span class="text-emerald-700">● الصورة</span>
+                <label class="flex items-center gap-1 cursor-pointer text-slate-600 border-r border-slate-300 pr-1.5">
+                    <input type="checkbox" id="chk-helpers" checked onchange="drawScene()" class="rounded text-blue-600 w-3 h-3">
+                    <span>الخطوط</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- 4. خيارات الدرس المدمجة + القاعدة الجبرية (في أسفل الشاشة الواحدة) -->
+        <div class="lesson-controls-shell bg-slate-50 rounded-xl border border-slate-200 p-2 shrink-0 space-y-1.5">
+            
+            <!-- 1. خيارات الانعكاس -->
+            <div id="controls-reflection" class="lesson-panel">
+                <div class="grid grid-cols-3 gap-1">
+                    <button onclick="setReflectionAxis('x')" id="ref-x" class="ref-btn py-1.5 px-1 rounded-lg border-2 border-blue-600 bg-blue-50 text-blue-900 font-extrabold text-xs transition text-center">
+                        محور السينات (س)
+                    </button>
+                    <button onclick="setReflectionAxis('y')" id="ref-y" class="ref-btn py-1.5 px-1 rounded-lg border border-slate-200 bg-white text-slate-700 font-bold text-xs transition text-center">
+                        محور الصادات (ص)
+                    </button>
+                    <button onclick="setReflectionAxis('yx')" id="ref-yx" class="ref-btn py-1.5 px-1 rounded-lg border border-slate-200 bg-white text-slate-700 font-bold text-xs transition text-center">
+                        المستقيم ص = س
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. خيارات الانسحاب -->
+            <div id="controls-translation" class="lesson-panel hidden">
+                <div class="grid grid-cols-2 gap-1.5">
+                    <!-- أفقي -->
+                    <div class="flex items-center justify-between bg-white px-2 py-1 rounded-lg border border-slate-200">
+                        <button onclick="adjustTranslation(-1, 0)" class="w-7 h-7 rounded-md bg-slate-100 active:bg-blue-100 font-black text-base text-slate-800">-</button>
+                        <span id="trans-dx-badge" class="text-[11px] font-extrabold text-blue-700">٤ يمين</span>
+                        <button onclick="adjustTranslation(1, 0)" class="w-7 h-7 rounded-md bg-slate-100 active:bg-blue-100 font-black text-base text-slate-800">+</button>
+                    </div>
+                    <!-- رأسي -->
+                    <div class="flex items-center justify-between bg-white px-2 py-1 rounded-lg border border-slate-200">
+                        <button onclick="adjustTranslation(0, -1)" class="w-7 h-7 rounded-md bg-slate-100 active:bg-emerald-100 font-black text-base text-slate-800">-</button>
+                        <span id="trans-dy-badge" class="text-[11px] font-extrabold text-emerald-700">٣ أسفل</span>
+                        <button onclick="adjustTranslation(0, 1)" class="w-7 h-7 rounded-md bg-slate-100 active:bg-emerald-100 font-black text-base text-slate-800">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. خيارات الدوران -->
+            <div id="controls-rotation" class="lesson-panel hidden">
+                <div class="flex items-center gap-1">
+                    <div class="grid grid-cols-3 gap-1 flex-1">
+                        <button onclick="setRotationAngle(90)" id="rot-90" class="rot-btn py-1.5 rounded-lg border-2 border-blue-600 bg-blue-50 text-blue-900 font-black text-xs">٩٠°</button>
+                        <button onclick="setRotationAngle(180)" id="rot-180" class="rot-btn py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-bold text-xs">١٨٠°</button>
+                        <button onclick="setRotationAngle(270)" id="rot-270" class="rot-btn py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-bold text-xs">٢٧٠°</button>
+                    </div>
+                    <button onclick="toggleRotationDir()" id="btn-rot-dir" class="px-2 py-1.5 rounded-lg bg-slate-200 text-slate-800 font-extrabold text-[11px] shrink-0">
+                        ↺ عكس العقارب
+                    </button>
+                </div>
+                <div class="mt-1 rounded-lg border border-violet-100 bg-white/80 px-2 py-1">
+                    <div class="flex items-center justify-between text-[10px] font-extrabold text-slate-600">
+                        <span>زاوية الدوران</span><span id="rotation-angle-value" class="text-violet-800">٩٠°</span>
+                    </div>
+                    <input id="rotation-angle-slider" type="range" min="0" max="360" step="1" value="90" dir="ltr" aria-label="زاوية الدوران من صفر إلى ٣٦٠ درجة" oninput="setRotationAngle(Number(this.value), true)" class="w-full h-4">
+                    <div class="angle-scale">
+                        <span class="angle-tick start" style="left:0%">٠°</span>
+                        <span class="angle-tick featured" style="left:25%">٩٠°</span>
+                        <span class="angle-tick featured" style="left:50%">١٨٠°</span>
+                        <span class="angle-tick featured" style="left:75%">٢٧٠°</span>
+                        <span class="angle-tick end" style="left:100%">٣٦٠°</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. خيارات التمدد -->
+            <div id="controls-dilation" class="lesson-panel hidden">
+                <div class="flex items-center gap-1">
+                    <div class="grid grid-cols-4 gap-1 flex-1">
+                        <button onclick="setDilationScale(0.5)" id="k-btn-0.5" class="k-btn py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-extrabold text-xs">٠.٥</button>
+                        <button onclick="setDilationScale(1.5)" id="k-btn-1.5" class="k-btn py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-extrabold text-xs">١.٥</button>
+                        <button onclick="setDilationScale(2)" id="k-btn-2" class="k-btn py-1.5 rounded-lg border-2 border-blue-600 bg-blue-50 text-blue-900 font-black text-xs">٢</button>
+                        <button onclick="setDilationScale(3)" id="k-btn-3" class="k-btn py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-extrabold text-xs">٣</button>
+                    </div>
+                    <select id="select-dilation-center" onchange="setDilationCenter(this.value)" class="py-1.5 px-1.5 rounded-lg border border-slate-300 bg-white font-bold text-[11px] text-slate-800 max-w-[115px]">
+                        <option value="origin">المركز (٠،٠)</option>
+                    </select>
+                </div>
+                <div class="mt-1 rounded-lg border border-violet-100 bg-white/80 px-2 py-1">
+                    <div class="flex items-center justify-between text-[10px] font-extrabold text-slate-600">
+                        <span>معامل التمدد (ك)</span><span id="dilation-value" class="text-violet-800">٢ · تكبير</span>
+                    </div>
+                    <input id="dilation-slider" type="range" min="0" max="3" step="0.05" value="2" dir="ltr" aria-label="معامل التمدد من صفر إلى ثلاثة" oninput="setDilationScale(Number(this.value), true)" class="w-full h-4">
+                    <div class="angle-scale">
+                        <span class="angle-tick start" style="left:0%">٠</span>
+                        <span class="angle-tick featured" style="left:33.333%">١</span>
+                        <span class="angle-tick" style="left:66.667%">٢</span>
+                        <span class="angle-tick end" style="left:100%">٣</span>
+                    </div>
+                    <div class="dilation-zones"><span>منطقة التصغير</span><span>منطقة التكبير</span></div>
+                </div>
+            </div>
+
+            <!-- شريط القاعدة الجبرية المختصرة + زر التمرير السريع للجدول -->
+            <div class="flex items-center justify-between gap-2 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">
+                <span id="rule-verbal" class="text-[10px] sm:text-xs font-bold text-amber-900 truncate">نثبت س ونعكس ص</span>
+                <span id="rule-formula" class="text-xs sm:text-sm font-black text-slate-900 shrink-0" dir="ltr">( س ، ص ) ⟶ ( س ، -ص )</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- القسم السفلي الاختياري (يظهر عند التمرير للأسفل): جدول الإحداثيات -->
+    <section class="coords-section w-full max-w-lg mx-auto p-2 pb-6">
+        <div class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
+            <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="font-extrabold text-slate-800 text-xs sm:text-sm">جدول إحداثيات الرؤوس</h3>
+                <span id="vertex-count-badge" class="text-[11px] font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">٣ رؤوس</span>
+            </div>
+            <table class="w-full text-center border-collapse">
+                <thead class="bg-slate-100 text-slate-600 text-xs font-extrabold">
+                    <tr>
+                        <th class="py-1.5 px-2 border-b border-slate-200">النقطة</th>
+                        <th class="py-1.5 px-2 border-b border-slate-200 text-blue-700">الأصل (س ، ص)</th>
+                        <th class="py-1.5 px-2 border-b border-slate-200 text-emerald-700">الصورة (سَ ، صَ)</th>
+                    </tr>
+                </thead>
+                <tbody id="coords-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm font-bold">
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <script>
+        const ARABIC_LABELS = ['أ', 'ب', 'جـ', 'د', 'هـ', 'و', 'ز', 'ح', 'ط', 'ي'];
+
+        const state = {
+            lesson: 'reflection',
+            vertices: [
+                { x: 1, y: 4 },
+                { x: 4, y: 4 },
+                { x: 2, y: 1 }
+            ],
+            isDrawingCustom: false,
+            draggingIndex: -1,
+            hoverCoord: null,
+            quizMode: false,
+            animProgress: 1,
+            animating: false,
+
+            reflection: { axis: 'x' },
+            translation: { dx: 4, dy: -3 },
+            rotation: { angle: 90, dir: 'ccw' },
+            dilation: { k: 2, center: 'origin' }
+        };
+        let animationGeneration = 0;
+
+        const canvas = document.getElementById('gridCanvas');
+        const ctx = canvas.getContext('2d');
+        const GRID_RANGE = 8; // شبكة من -8 إلى +8 لوضوح أكبر على الجوال
+        let cellSize = 24;
+        let originX = 0;
+        let originY = 0;
+        let gridViewZoom = 1;
+        let gridViewPanX = 0;
+        let gridViewPanY = 0;
+        const gridGesture = { mode: null, startX: 0, startY: 0, startPanX: 0, startPanY: 0, startZoom: 1, startDistance: 0, anchorX: 0, anchorY: 0, drawStartX: 0, drawStartY: 0 };
+        const mousePan = { active: false, startX: 0, startY: 0, panX: 0, panY: 0 };
+
+        function toArabicDigits(num) {
+            if (num === null || num === undefined) return '';
+            let formatted = Number.isInteger(num) ? num.toString() : Number(num.toFixed(2)).toString();
+            const arabicNums = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+            return formatted.replace(/[0-9]/g, d => arabicNums[d]);
+        }
+
+        function formatPoint(x, y) {
+            const xStr = x < 0 ? `-${toArabicDigits(Math.abs(x))}` : toArabicDigits(x);
+            const yStr = y < 0 ? `-${toArabicDigits(Math.abs(y))}` : toArabicDigits(y);
+            return `( ${xStr} ، ${yStr} )`;
+        }
+
+        function formatCoordinatePair(x, y) {
+            const formatValue = value => `${toArabicDigits(Math.abs(value))}${value < 0 ? '−' : ''}`;
+            return `<span class="coordinate-pair" dir="rtl"><span class="coordinate-bracket">(</span><bdi class="coordinate-value">${formatValue(x)}</bdi><span class="coordinate-separator">،</span><bdi class="coordinate-value">${formatValue(y)}</bdi><span class="coordinate-bracket">)</span></span>`;
+        }
+
+        function computeTransformedVertices() {
+            return state.vertices.map((v) => {
+                let nx = v.x;
+                let ny = v.y;
+
+                if (state.lesson === 'reflection') {
+                    const axis = state.reflection.axis;
+                    if (axis === 'x') { nx = v.x; ny = -v.y; }
+                    else if (axis === 'y') { nx = -v.x; ny = v.y; }
+                    else if (axis === 'yx') { nx = v.y; ny = v.x; }
+                } else if (state.lesson === 'translation') {
+                    nx = v.x + state.translation.dx;
+                    ny = v.y + state.translation.dy;
+                } else if (state.lesson === 'rotation') {
+                    let effAngle = state.rotation.angle;
+                    if (state.rotation.dir === 'cw') effAngle = (360 - effAngle) % 360;
+                    const rad = effAngle * Math.PI / 180;
+                    nx = v.x * Math.cos(rad) - v.y * Math.sin(rad);
+                    ny = v.x * Math.sin(rad) + v.y * Math.cos(rad);
+                    if (Math.abs(nx) < 1e-10) nx = 0;
+                    if (Math.abs(ny) < 1e-10) ny = 0;
+                } else if (state.lesson === 'dilation') {
+                    const k = state.dilation.k;
+                    let cx = 0, cy = 0;
+                    if (state.dilation.center !== 'origin') {
+                        const cIdx = parseInt(state.dilation.center);
+                        if (state.vertices[cIdx]) {
+                            cx = state.vertices[cIdx].x;
+                            cy = state.vertices[cIdx].y;
+                        }
+                    }
+                    nx = cx + k * (v.x - cx);
+                    ny = cy + k * (v.y - cy);
+                }
+
+                if (Object.is(nx, -0)) nx = 0;
+                if (Object.is(ny, -0)) ny = 0;
+                return { x: nx, y: ny };
+            });
+        }
+
+        function switchLesson(lessonName) {
+            state.lesson = lessonName;
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+            });
+            const activeTab = document.getElementById(`tab-${lessonName}`);
+            activeTab.classList.add('tab-active');
+            activeTab.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+
+            document.querySelectorAll('.lesson-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`controls-${lessonName}`).classList.remove('hidden');
+
+            if (lessonName === 'dilation') updateDilationCenterDropdown();
+
+            updateRuleDisplay();
+            updateCoordinatesTable();
+            triggerAnimation();
+        }
+
+        function updateDilationCenterDropdown() {
+            const select = document.getElementById('select-dilation-center');
+            const currentVal = state.dilation.center;
+            select.innerHTML = `<option value="origin">المركز (٠،٠)</option>`;
+            state.vertices.forEach((v, idx) => {
+                const label = ARABIC_LABELS[idx] || `ن${idx + 1}`;
+                const opt = document.createElement('option');
+                opt.value = idx.toString();
+                opt.textContent = `النقطة ${label} ${formatPoint(v.x, v.y)}`;
+                select.appendChild(opt);
+            });
+            if (currentVal === 'origin' || parseInt(currentVal) < state.vertices.length) {
+                select.value = currentVal;
+            } else {
+                state.dilation.center = 'origin';
+                select.value = 'origin';
+            }
+        }
+
+        function updateRuleDisplay() {
+            const formulaEl = document.getElementById('rule-formula');
+            const verbalEl = document.getElementById('rule-verbal');
+
+            if (state.lesson === 'reflection') {
+                const axis = state.reflection.axis;
+                if (axis === 'x') {
+                    formulaEl.textContent = '( س ، ص ) ⟶ ( س ، -ص )';
+                    verbalEl.textContent = 'نثبت س ونعكس ص';
+                } else if (axis === 'y') {
+                    formulaEl.textContent = '( س ، ص ) ⟶ ( -س ، ص )';
+                    verbalEl.textContent = 'نثبت ص ونعكس س';
+                } else if (axis === 'yx') {
+                    formulaEl.textContent = '( س ، ص ) ⟶ ( ص ، س )';
+                    verbalEl.textContent = 'نبدل الإحداثيين';
+                }
+            } else if (state.lesson === 'translation') {
+                const { dx, dy } = state.translation;
+                const dxText = dx === 0 ? 'س' : (dx > 0 ? `س+${toArabicDigits(dx)}` : `س-${toArabicDigits(Math.abs(dx))}`);
+                const dyText = dy === 0 ? 'ص' : (dy > 0 ? `ص+${toArabicDigits(dy)}` : `ص-${toArabicDigits(Math.abs(dy))}`);
+                formulaEl.textContent = `( س ، ص ) ⟶ ( ${dxText} ، ${dyText} )`;
+
+                let parts = [];
+                if (dx > 0) parts.push(`${toArabicDigits(dx)} يمين`);
+                if (dx < 0) parts.push(`${toArabicDigits(Math.abs(dx))} يسار`);
+                if (dy > 0) parts.push(`${toArabicDigits(dy)} أعلى`);
+                if (dy < 0) parts.push(`${toArabicDigits(Math.abs(dy))} أسفل`);
+                verbalEl.textContent = parts.length ? parts.join(' ، ') : 'بدون إزاحة';
+            } else if (state.lesson === 'rotation') {
+                let effAngle = state.rotation.angle;
+                if (state.rotation.dir === 'cw') effAngle = (360 - effAngle) % 360;
+
+                if (effAngle === 0) {
+                    formulaEl.textContent = '( س ، ص ) ⟶ ( س ، ص )';
+                    verbalEl.textContent = state.rotation.angle === 360 ? 'دورة كاملة حول الأصل' : 'دون تغيير';
+                } else if (effAngle === 90) {
+                    formulaEl.textContent = '( س ، ص ) ⟶ ( -ص ، س )';
+                    verbalEl.textContent = 'نبدل ونعكس ص';
+                } else if (effAngle === 180) {
+                    formulaEl.textContent = '( س ، ص ) ⟶ ( -س ، -ص )';
+                    verbalEl.textContent = 'نعكس الإشارتين';
+                } else if (effAngle === 270) {
+                    formulaEl.textContent = '( س ، ص ) ⟶ ( ص ، -س )';
+                    verbalEl.textContent = 'نبدل ونعكس س';
+                } else {
+                    formulaEl.textContent = `${toArabicDigits(state.rotation.angle)}°`;
+                    verbalEl.textContent = state.rotation.dir === 'ccw' ? 'عكس عقارب الساعة' : 'مع عقارب الساعة';
+                }
+            } else if (state.lesson === 'dilation') {
+                const k = state.dilation.k;
+                const kAr = toArabicDigits(k);
+                const typeText = k > 1 ? 'تكبير' : (k < 1 ? 'تصغير' : 'الحجم الأصلي');
+                if (state.dilation.center === 'origin') {
+                    formulaEl.textContent = `( س ، ص ) ⟶ ( ${kAr}س ، ${kAr}ص )`;
+                    verbalEl.textContent = `${typeText} (ك = ${kAr})`;
+                } else {
+                    const cIdx = parseInt(state.dilation.center);
+                    const label = ARABIC_LABELS[cIdx] || 'م';
+                    formulaEl.textContent = `المركز ${label} ، ك = ${kAr}`;
+                    verbalEl.textContent = `${typeText} من ${label}`;
+                }
+            }
+        }
+
+        function updateCoordinatesTable() {
+            const tbody = document.getElementById('coords-table-body');
+            const badge = document.getElementById('vertex-count-badge');
+            badge.textContent = `${toArabicDigits(state.vertices.length)} رؤوس`;
+
+            if (state.vertices.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" class="py-3 text-slate-400 text-xs">انقر على الشبكة لوضع نقاط الشكل</td></tr>`;
+                return;
+            }
+
+            const transformed = computeTransformedVertices();
+            tbody.innerHTML = '';
+
+            state.vertices.forEach((v, idx) => {
+                const label = ARABIC_LABELS[idx] || `ن${idx + 1}`;
+                const tv = transformed[idx];
+                const tr = document.createElement('tr');
+
+                const imageCell = state.quizMode
+                    ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[11px] font-extrabold">؟</span>`
+                    : `<span class="text-emerald-700 font-extrabold">${formatCoordinatePair(tv.x, tv.y)}</span>`;
+
+                tr.innerHTML = `
+                    <td class="py-1.5 px-2 font-black text-slate-800 bg-slate-50/50">${label} ⟶ ${label}َ</td>
+                    <td class="py-1.5 px-2 text-blue-700">${formatCoordinatePair(v.x, v.y)}</td>
+                    <td class="py-1.5 px-2">${imageCell}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // --- دوال التحكم في الدروس ---
+
+        function setReflectionAxis(axis) {
+            state.reflection.axis = axis;
+            document.querySelectorAll('.ref-btn').forEach(btn => {
+                btn.className = 'ref-btn py-1.5 px-1 rounded-lg border border-slate-200 bg-white text-slate-700 font-bold text-xs transition text-center';
+            });
+            document.getElementById(`ref-${axis}`).className = 'ref-btn py-1.5 px-1 rounded-lg border-2 border-blue-600 bg-blue-50 text-blue-900 font-extrabold text-xs transition text-center';
+
+            updateRuleDisplay();
+            updateCoordinatesTable();
+            triggerAnimation();
+        }
+
+        function setTranslation(dx, dy) {
+            dx = Math.max(-8, Math.min(8, dx));
+            dy = Math.max(-8, Math.min(8, dy));
+            state.translation.dx = dx;
+            state.translation.dy = dy;
+
+            const dxBadge = document.getElementById('trans-dx-badge');
+            if (dx === 0) dxBadge.textContent = '٠ أفقي';
+            else if (dx > 0) dxBadge.textContent = `${toArabicDigits(dx)} يمين`;
+            else dxBadge.textContent = `${toArabicDigits(Math.abs(dx))} يسار`;
+
+            const dyBadge = document.getElementById('trans-dy-badge');
+            if (dy === 0) dyBadge.textContent = '٠ رأسي';
+            else if (dy > 0) dyBadge.textContent = `${toArabicDigits(dy)} أعلى`;
+            else dyBadge.textContent = `${toArabicDigits(Math.abs(dy))} أسفل`;
+
+            updateRuleDisplay();
+            updateCoordinatesTable();
+            drawScene();
+        }
+
+        function adjustTranslation(ddx, ddy) {
+            setTranslation(state.translation.dx + ddx, state.translation.dy + ddy);
+        }
+
+        function setRotationAngle(angle, live = false) {
+            state.rotation.angle = Math.max(0, Math.min(360, Math.round(Number(angle) || 0)));
+            const slider = document.getElementById('rotation-angle-slider');
+            const value = document.getElementById('rotation-angle-value');
+            if (slider) slider.value = state.rotation.angle;
+            if (value) value.textContent = `${toArabicDigits(state.rotation.angle)}°`;
+            document.querySelectorAll('.rot-btn').forEach(btn => {
+                btn.className = 'rot-btn py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-bold text-xs';
+            });
+            const presetButton = document.getElementById(`rot-${state.rotation.angle}`);
+            if (presetButton) presetButton.className = 'rot-btn py-1.5 rounded-lg border-2 border-blue-600 bg-blue-50 text-blue-900 font-black text-xs';
+
+            updateRuleDisplay();
+            updateCoordinatesTable();
+            if (live) {
+                animationGeneration++;
+                state.animating = false;
+                state.animProgress = 1;
+                drawScene();
+            } else triggerAnimation();
+        }
+
+        function toggleRotationDir() {
+            state.rotation.dir = state.rotation.dir === 'ccw' ? 'cw' : 'ccw';
+            const btn = document.getElementById('btn-rot-dir');
+            btn.textContent = state.rotation.dir === 'ccw' ? '↺ عكس العقارب' : '↻ مع العقارب';
+            updateRuleDisplay();
+            updateCoordinatesTable();
+            triggerAnimation();
+        }
+
+        function setDilationScale(k, live = false) {
+            state.dilation.k = Math.round(Math.max(0, Math.min(3, Number(k) || 0)) * 100) / 100;
+            const slider = document.getElementById('dilation-slider');
+            const value = document.getElementById('dilation-value');
+            const factorText = toArabicDigits(state.dilation.k);
+            if (slider) slider.value = state.dilation.k;
+            if (value) value.textContent = `${factorText} · ${state.dilation.k < 1 ? 'تصغير' : (state.dilation.k > 1 ? 'تكبير' : 'الحجم الأصلي')}`;
+            document.querySelectorAll('.k-btn').forEach(btn => {
+                btn.className = 'k-btn py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-extrabold text-xs';
+            });
+            const activeBtn = document.getElementById(`k-btn-${state.dilation.k}`);
+            if (activeBtn) {
+                activeBtn.className = 'k-btn py-1.5 rounded-lg border-2 border-blue-600 bg-blue-50 text-blue-900 font-black text-xs';
+            }
+
+            updateRuleDisplay();
+            updateCoordinatesTable();
+            if (live) {
+                animationGeneration++;
+                state.animating = false;
+                state.animProgress = 1;
+            }
+            drawScene();
+        }
+
+        function setDilationCenter(val) {
+            state.dilation.center = val;
+            updateRuleDisplay();
+            updateCoordinatesTable();
+            drawScene();
+        }
+
+        // --- الأشكال الجاهزة والرسم الحر ---
+
+        function loadPreset(type) {
+            state.isDrawingCustom = false;
+            updateDrawBanner();
+
+            if (type === 'triangle') {
+                state.vertices = [{ x: 1, y: 4 }, { x: 4, y: 4 }, { x: 2, y: 1 }];
+            } else if (type === 'square') {
+                state.vertices = [{ x: 1, y: 4 }, { x: 4, y: 4 }, { x: 4, y: 1 }, { x: 1, y: 1 }];
+            } else if (type === 'pentagon') {
+                state.vertices = [{ x: 0, y: 4 }, { x: 3, y: 2 }, { x: 2, y: -1 }, { x: -2, y: -1 }, { x: -3, y: 2 }];
+            }
+
+            if (state.lesson === 'dilation') updateDilationCenterDropdown();
+            updateRuleDisplay();
+            updateCoordinatesTable();
+            triggerAnimation();
+        }
+
+        function startCustomDraw() {
+            state.vertices = [];
+            state.isDrawingCustom = true;
+            updateDrawBanner();
+            if (state.lesson === 'dilation') updateDilationCenterDropdown();
+            updateCoordinatesTable();
+            drawScene();
+        }
+
+        function finishCustomDraw() {
+            if (state.vertices.length >= 2) {
+                state.isDrawingCustom = false;
+                updateDrawBanner();
+                if (state.lesson === 'dilation') updateDilationCenterDropdown();
+                updateCoordinatesTable();
+                triggerAnimation();
+            }
+        }
+
+        function undoLastVertex() {
+            if (state.vertices.length > 0) {
+                state.vertices.pop();
+                if (state.vertices.length === 0) state.isDrawingCustom = true;
+                updateDrawBanner();
+                if (state.lesson === 'dilation') updateDilationCenterDropdown();
+                updateCoordinatesTable();
+                drawScene();
+            }
+        }
+
+        function updateDrawBanner() {
+            const hintBox = document.getElementById('draw-floating-hint');
+            const textEl = document.getElementById('instruction-text');
+            if (state.isDrawingCustom) {
+                hintBox.classList.remove('hidden');
+                textEl.textContent = `اضغط على الشبكة لوضع الرؤوس (${toArabicDigits(state.vertices.length)})`;
+            } else {
+                hintBox.classList.add('hidden');
+            }
+        }
+
+        function toggleStudentQuizMode() {
+            state.quizMode = !state.quizMode;
+            const btn = document.getElementById('btn-quiz-mode');
+            const text = document.getElementById('text-quiz-mode');
+
+            if (state.quizMode) {
+                btn.className = 'px-2 py-1 rounded-lg text-[11px] font-extrabold bg-amber-600 text-white border border-amber-700 flex items-center gap-1';
+                text.textContent = '👁 إظهار';
+            } else {
+                btn.className = 'px-2 py-1 rounded-lg text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1';
+                text.textContent = '👁 إخفاء';
+                triggerAnimation();
+            }
+            updateCoordinatesTable();
+            drawScene();
+        }
+
+        // --- التحريك السلس ---
+
+        function triggerAnimation() {
+            const generation = ++animationGeneration;
+            if (state.quizMode || state.vertices.length === 0) {
+                state.animProgress = 1;
+                drawScene();
+                return;
+            }
+            state.animProgress = 0;
+            state.animating = true;
+            const startTime = performance.now();
+            const duration = 550;
+
+            function step(now) {
+                if (generation !== animationGeneration) return;
+                const elapsed = now - startTime;
+                const t = Math.min(1, elapsed / duration);
+                state.animProgress = 1 - Math.pow(1 - t, 3);
+                drawScene();
+
+                if (t < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    state.animating = false;
+                    state.animProgress = 1;
+                    drawScene();
+                }
+            }
+            requestAnimationFrame(step);
+        }
+
+        // --- الرسم على الكانفاس ---
+
+        function resizeCanvas() {
+            const wrapper = document.getElementById('canvas-wrapper');
+            const rect = wrapper.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const padding = 24;
+            const usable = Math.min(rect.width, rect.height) - padding * 2;
+            cellSize = usable / (GRID_RANGE * 2);
+            originX = rect.width / 2;
+            originY = rect.height / 2;
+
+            drawScene();
+        }
+
+        function gridToPixel(gx, gy) {
+            return {
+                px: originX + gx * cellSize,
+                py: originY - gy * cellSize
+            };
+        }
+
+        function pixelToGrid(px, py) {
+            const gx = Math.round((px - originX) / cellSize);
+            const gy = Math.round((originY - py) / cellSize);
+            return {
+                // Keep coordinates unrestricted: zooming out can reveal grid units beyond the initial range.
+                x: gx,
+                y: gy
+            };
+        }
+
+        function drawScene() {
+            const width = canvas.width / (window.devicePixelRatio || 1);
+            const height = canvas.height / (window.devicePixelRatio || 1);
+            ctx.clearRect(0, 0, width, height);
+            ctx.save();
+            ctx.translate(originX + gridViewPanX, originY + gridViewPanY);
+            ctx.scale(gridViewZoom, gridViewZoom);
+            ctx.translate(-originX, -originY);
+
+            drawGridAndAxes();
+
+            if (state.vertices.length === 0) { ctx.restore(); return; }
+
+            const showHelpers = document.getElementById('chk-helpers').checked;
+            const transformed = computeTransformedVertices();
+
+            const animatedVertices = state.vertices.map((orig, i) => {
+                const target = transformed[i];
+                const t = state.animProgress;
+
+                if (state.lesson === 'rotation' && t < 1) {
+                    let angleDeg = state.rotation.angle;
+                    if (state.rotation.dir === 'cw') angleDeg = -angleDeg;
+                    const rad = (angleDeg * Math.PI / 180) * t;
+                    return {
+                        x: orig.x * Math.cos(rad) - orig.y * Math.sin(rad),
+                        y: orig.x * Math.sin(rad) + orig.y * Math.cos(rad)
+                    };
+                }
+
+                return {
+                    x: orig.x + (target.x - orig.x) * t,
+                    y: orig.y + (target.y - orig.y) * t
+                };
+            });
+
+            if (!state.quizMode && !state.isDrawingCustom && showHelpers) {
+                drawLessonHelpers(state.vertices, transformed);
+            }
+
+            drawPolygon(state.vertices, {
+                stroke: '#7c3aed',
+                fill: 'rgba(124, 58, 237, 0.13)',
+                vertexFill: '#7c3aed',
+                isPrime: false,
+                closed: !state.isDrawingCustom
+            });
+
+            if (!state.quizMode && !state.isDrawingCustom && state.vertices.length >= 2) {
+                drawPolygon(animatedVertices, {
+                    stroke: '#0f766e',
+                    fill: 'rgba(15, 118, 110, 0.14)',
+                    vertexFill: '#0f766e',
+                    isPrime: true,
+                    closed: true
+                });
+            }
+            ctx.restore();
+        }
+
+        function getVisibleGridBounds() {
+            const width = canvas.width / (window.devicePixelRatio || 1);
+            const height = canvas.height / (window.devicePixelRatio || 1);
+            const step = Math.max(1, cellSize * gridViewZoom);
+            return {
+                minX: Math.max(-256, Math.floor((0 - originX - gridViewPanX) / step) - 1),
+                maxX: Math.min(256, Math.ceil((width - originX - gridViewPanX) / step) + 1),
+                minY: Math.max(-256, Math.floor((originY + gridViewPanY - height) / step) - 1),
+                maxY: Math.min(256, Math.ceil((originY + gridViewPanY) / step) + 1)
+            };
+        }
+
+        function drawGridAndAxes() {
+            ctx.save();
+            const bounds = getVisibleGridBounds();
+            const left = gridToPixel(bounds.minX, 0).px;
+            const right = gridToPixel(bounds.maxX, 0).px;
+            const top = gridToPixel(0, bounds.maxY).py;
+            const bottom = gridToPixel(0, bounds.minY).py;
+
+            for (let x = bounds.minX; x <= bounds.maxX; x++) {
+                const px = gridToPixel(x, 0).px;
+                ctx.beginPath(); ctx.strokeStyle = x === 0 ? '#312e81' : '#e9e5f5'; ctx.lineWidth = x === 0 ? 2 : 1;
+                ctx.moveTo(px, top); ctx.lineTo(px, bottom); ctx.stroke();
+            }
+            for (let y = bounds.minY; y <= bounds.maxY; y++) {
+                const py = gridToPixel(0, y).py;
+                ctx.beginPath(); ctx.strokeStyle = y === 0 ? '#312e81' : '#e9e5f5'; ctx.lineWidth = y === 0 ? 2 : 1;
+                ctx.moveTo(left, py); ctx.lineTo(right, py); ctx.stroke();
+            }
+
+            ctx.strokeStyle = '#312e81'; ctx.fillStyle = '#312e81'; ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(left, originY); ctx.lineTo(right, originY);
+            ctx.moveTo(originX, top); ctx.lineTo(originX, bottom);
+            ctx.stroke();
+            drawArrowHead(right, originY, 0); drawArrowHead(left, originY, Math.PI);
+            drawArrowHead(originX, top, -Math.PI / 2); drawArrowHead(originX, bottom, Math.PI / 2);
+
+            ctx.font = '900 13px Tajawal, sans-serif'; ctx.fillStyle = '#312e81';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('س', right + 9, originY); ctx.fillText('ص', originX, top - 10);
+            ctx.font = '700 10px Tajawal, sans-serif'; ctx.fillStyle = '#475569';
+            for (let x = bounds.minX; x <= bounds.maxX; x++) {
+                if (x === 0) continue;
+                const px = gridToPixel(x, 0).px;
+                const label = x < 0 ? `-${toArabicDigits(Math.abs(x))}` : toArabicDigits(x);
+                ctx.fillText(label, px, originY + 11);
+            }
+            for (let y = bounds.minY; y <= bounds.maxY; y++) {
+                if (y === 0) continue;
+                const py = gridToPixel(0, y).py;
+                const label = y < 0 ? `-${toArabicDigits(Math.abs(y))}` : toArabicDigits(y);
+                ctx.fillText(label, originX - 12, py);
+            }
+            ctx.fillText('٠', originX - 9, originY + 11);
+            ctx.restore();
+        }
+
+        function drawArrowHead(x, y, angle) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(-7, -3.5);
+            ctx.lineTo(-7, 3.5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawLessonHelpers(origVerts, transVerts) {
+            ctx.save();
+
+            if (state.lesson === 'reflection') {
+                const axis = state.reflection.axis;
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+
+                const bounds = getVisibleGridBounds();
+                if (axis === 'x') {
+                    const p1 = gridToPixel(bounds.minX, 0), p2 = gridToPixel(bounds.maxX, 0);
+                    ctx.moveTo(p1.px, p1.py); ctx.lineTo(p2.px, p2.py);
+                } else if (axis === 'y') {
+                    const p1 = gridToPixel(0, bounds.minY), p2 = gridToPixel(0, bounds.maxY);
+                    ctx.moveTo(p1.px, p1.py); ctx.lineTo(p2.px, p2.py);
+                } else if (axis === 'yx') {
+                    const p1 = gridToPixel(bounds.minX, bounds.minX);
+                    const p2 = gridToPixel(bounds.maxX, bounds.maxX);
+                    ctx.moveTo(p1.px, p1.py); ctx.lineTo(p2.px, p2.py);
+                }
+                ctx.stroke();
+
+                ctx.strokeStyle = 'rgba(239, 68, 68, 0.45)';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([3, 3]);
+                origVerts.forEach((v, i) => {
+                    const p1 = gridToPixel(v.x, v.y);
+                    const p2 = gridToPixel(transVerts[i].x, transVerts[i].y);
+                    ctx.beginPath();
+                    ctx.moveTo(p1.px, p1.py);
+                    ctx.lineTo(p2.px, p2.py);
+                    ctx.stroke();
+                });
+
+            } else if (state.lesson === 'translation') {
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 1.8;
+                ctx.setLineDash([4, 3]);
+
+                origVerts.forEach((v, i) => {
+                    const pStart = gridToPixel(v.x, v.y);
+                    const pMid = gridToPixel(transVerts[i].x, v.y);
+                    const pEnd = gridToPixel(transVerts[i].x, transVerts[i].y);
+
+                    ctx.beginPath();
+                    ctx.moveTo(pStart.px, pStart.py);
+                    ctx.lineTo(pMid.px, pMid.py);
+                    ctx.lineTo(pEnd.px, pEnd.py);
+                    ctx.stroke();
+                });
+
+            } else if (state.lesson === 'rotation') {
+                if (origVerts.length > 0) {
+                    const v0 = origVerts[0];
+                    const r = Math.hypot(v0.x, v0.y) * cellSize;
+                    if (r > 5) {
+                        const startAng = Math.atan2(-v0.y, v0.x);
+                        let deltaAng = (state.rotation.angle * Math.PI) / 180;
+                        const ccw = state.rotation.dir === 'ccw';
+                        const endAng = ccw ? startAng - deltaAng : startAng + deltaAng;
+
+                        ctx.strokeStyle = 'rgba(245, 158, 11, 0.8)';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([4, 3]);
+                        ctx.beginPath();
+                        ctx.arc(originX, originY, r, startAng, endAng, ccw);
+                        ctx.stroke();
+
+                        const p0 = gridToPixel(v0.x, v0.y);
+                        const pt0 = gridToPixel(transVerts[0].x, transVerts[0].y);
+                        ctx.beginPath();
+                        ctx.moveTo(originX, originY);
+                        ctx.lineTo(p0.px, p0.py);
+                        ctx.moveTo(originX, originY);
+                        ctx.lineTo(pt0.px, pt0.py);
+                        ctx.stroke();
+                    }
+                }
+
+            } else if (state.lesson === 'dilation') {
+                let cx = 0, cy = 0;
+                if (state.dilation.center !== 'origin') {
+                    const cIdx = parseInt(state.dilation.center);
+                    if (origVerts[cIdx]) {
+                        cx = origVerts[cIdx].x;
+                        cy = origVerts[cIdx].y;
+                    }
+                }
+                const pCenter = gridToPixel(cx, cy);
+
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.arc(pCenter.px, pCenter.py, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(220, 38, 38, 0.45)';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([5, 3]);
+
+                origVerts.forEach((v, i) => {
+                    const p1 = gridToPixel(v.x, v.y);
+                    const p2 = gridToPixel(transVerts[i].x, transVerts[i].y);
+                    const d1 = Math.hypot(p1.px - pCenter.px, p1.py - pCenter.py);
+                    const d2 = Math.hypot(p2.px - pCenter.px, p2.py - pCenter.py);
+                    const far = d2 >= d1 ? p2 : p1;
+
+                    ctx.beginPath();
+                    ctx.moveTo(pCenter.px, pCenter.py);
+                    ctx.lineTo(far.px, far.py);
+                    ctx.stroke();
+                });
+            }
+
+            ctx.restore();
+        }
+
+        function drawPolygon(verts, style) {
+            if (verts.length === 0) return;
+            ctx.save();
+
+            if (verts.length >= 2) {
+                ctx.beginPath();
+                const start = gridToPixel(verts[0].x, verts[0].y);
+                ctx.moveTo(start.px, start.py);
+                for (let i = 1; i < verts.length; i++) {
+                    const pt = gridToPixel(verts[i].x, verts[i].y);
+                    ctx.lineTo(pt.px, pt.py);
+                }
+                if (style.closed && verts.length >= 3) {
+                    ctx.closePath();
+                    ctx.fillStyle = style.fill;
+                    ctx.fill();
+                }
+                ctx.strokeStyle = style.stroke;
+                ctx.lineWidth = 2.5;
+                ctx.lineJoin = 'round';
+                ctx.stroke();
+            }
+
+            verts.forEach((v, idx) => {
+                const { px, py } = gridToPixel(v.x, v.y);
+
+                ctx.beginPath();
+                ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+                ctx.fillStyle = style.vertexFill;
+                ctx.fill();
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+
+                const baseLetter = ARABIC_LABELS[idx] || `ن${idx + 1}`;
+                const fullLabel = style.isPrime ? `${baseLetter}َ` : baseLetter;
+
+                const offsetX = style.isPrime ? -12 : 12;
+                const offsetY = v.y >= 0 ? -12 : 14;
+
+                ctx.font = '900 14px Tajawal, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+                ctx.lineWidth = 3.5;
+                ctx.strokeText(fullLabel, px + offsetX, py + offsetY);
+
+                ctx.fillStyle = style.stroke;
+                ctx.fillText(fullLabel, px + offsetX, py + offsetY);
+            });
+
+            ctx.restore();
+        }
+
+        // --- أحداث اللمس والماوس ---
+
+        function getPointerPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const point = e.touches && e.touches.length ? e.touches[0] : (e.changedTouches && e.changedTouches.length ? e.changedTouches[0] : e);
+            return { x: point.clientX - rect.left, y: point.clientY - rect.top };
+        }
+
+        function gridPointFromView(pos) {
+            const baseX = originX + (pos.x - originX - gridViewPanX) / gridViewZoom;
+            const baseY = originY + (pos.y - originY - gridViewPanY) / gridViewZoom;
+            return pixelToGrid(baseX, baseY);
+        }
+
+        function screenPointForVertex(vertex) {
+            const p = gridToPixel(vertex.x, vertex.y);
+            return { x: originX + gridViewPanX + (p.px - originX) * gridViewZoom,
+                     y: originY + gridViewPanY + (p.py - originY) * gridViewZoom };
+        }
+
+        function setGridView(zoom, panX, panY) {
+            const rect = canvas.getBoundingClientRect();
+            const capX = Math.max(80, rect.width * 1.25), capY = Math.max(80, rect.height * 1.25);
+            gridViewZoom = Math.max(0.55, Math.min(3.0, zoom));
+            gridViewPanX = Math.max(-capX, Math.min(capX, panX));
+            gridViewPanY = Math.max(-capY, Math.min(capY, panY));
+            const label = document.getElementById('grid-zoom-label');
+            if (label) label.textContent = toArabicDigits(Math.round(gridViewZoom * 100)) + '٪';
+            drawScene();
+        }
+
+        function resetGridView() { setGridView(1, 0, 0); }
+
+        function nearbyVertex(pos) {
+            for (let i = 0; i < state.vertices.length; i++) {
+                const p = screenPointForVertex(state.vertices[i]);
+                if (Math.hypot(pos.x - p.x, pos.y - p.y) <= 24) return i;
+            }
+            return -1;
+        }
+
+        function handlePointerDown(e) {
+            const pos = getPointerPos(e);
+            const gridPt = gridPointFromView(pos);
+            document.getElementById('coord-tooltip').textContent = formatPoint(gridPt.x, gridPt.y);
+
+            if (state.isDrawingCustom) {
+                if (state.vertices.length >= 3) {
+                    const first = state.vertices[0];
+                    if (first.x === gridPt.x && first.y === gridPt.y) { finishCustomDraw(); return; }
+                }
+                const last = state.vertices[state.vertices.length - 1];
+                if (!last || last.x !== gridPt.x || last.y !== gridPt.y) {
+                    if (state.vertices.length < ARABIC_LABELS.length) {
+                        state.vertices.push(gridPt); updateDrawBanner();
+                        if (state.lesson === 'dilation') updateDilationCenterDropdown();
+                        updateCoordinatesTable(); drawScene();
+                    }
+                }
+                return;
+            }
+
+            const hit = nearbyVertex(pos);
+            if (hit !== -1) state.draggingIndex = hit;
+        }
+
+        function handlePointerMove(e) {
+            const pos = getPointerPos(e);
+            const gridPt = gridPointFromView(pos);
+            document.getElementById('coord-tooltip').textContent = formatPoint(gridPt.x, gridPt.y);
+            if (state.draggingIndex !== -1) {
+                if (e.cancelable) e.preventDefault();
+                state.vertices[state.draggingIndex] = gridPt;
+                if (state.lesson === 'dilation') updateDilationCenterDropdown();
+                updateRuleDisplay(); updateCoordinatesTable(); drawScene();
+            }
+        }
+
+        function handlePointerUp() {
+            if (state.draggingIndex !== -1) { state.draggingIndex = -1; drawScene(); }
+        }
+
+        function touchDistance(touches) {
+            const dx = touches[0].clientX - touches[1].clientX, dy = touches[0].clientY - touches[1].clientY;
+            return Math.hypot(dx, dy);
+        }
+
+        function touchMidpoint(touches) {
+            const rect = canvas.getBoundingClientRect();
+            return { x: (touches[0].clientX + touches[1].clientX) / 2 - rect.left,
+                     y: (touches[0].clientY + touches[1].clientY) / 2 - rect.top };
+        }
+
+        function beginPinch(touches) {
+            const mid = touchMidpoint(touches);
+            gridGesture.mode = 'pinch';
+            gridGesture.startDistance = Math.max(1, touchDistance(touches));
+            gridGesture.startZoom = gridViewZoom;
+            gridGesture.startPanX = gridViewPanX;
+            gridGesture.startPanY = gridViewPanY;
+            gridGesture.anchorX = originX + (mid.x - originX - gridViewPanX) / gridViewZoom;
+            gridGesture.anchorY = originY + (mid.y - originY - gridViewPanY) / gridViewZoom;
+            state.draggingIndex = -1;
+        }
+
+        function handleCanvasTouchStart(e) {
+            if (e.touches.length >= 2) { if (e.cancelable) e.preventDefault(); beginPinch(e.touches); return; }
+            const pos = getPointerPos(e);
+            gridGesture.startX = pos.x; gridGesture.startY = pos.y;
+            gridGesture.startPanX = gridViewPanX; gridGesture.startPanY = gridViewPanY;
+            if (state.isDrawingCustom) { gridGesture.mode = 'pending-draw'; gridGesture.drawStartX = pos.x; gridGesture.drawStartY = pos.y; return; }
+            if (nearbyVertex(pos) !== -1) { gridGesture.mode = 'vertex'; handlePointerDown(e); }
+            else { gridGesture.mode = 'pan'; }
+        }
+
+        function handleCanvasTouchMove(e) {
+            if (e.touches.length >= 2) {
+                if (e.cancelable) e.preventDefault();
+                if (gridGesture.mode !== 'pinch') beginPinch(e.touches);
+                const mid = touchMidpoint(e.touches);
+                const nextZoom = Math.max(0.55, Math.min(3.0, gridGesture.startZoom * touchDistance(e.touches) / gridGesture.startDistance));
+                const nextPanX = mid.x - originX - (gridGesture.anchorX - originX) * nextZoom;
+                const nextPanY = mid.y - originY - (gridGesture.anchorY - originY) * nextZoom;
+                setGridView(nextZoom, nextPanX, nextPanY);
+                return;
+            }
+            if (!e.touches.length) return;
+            if (gridGesture.mode === 'pan') {
+                if (e.cancelable) e.preventDefault();
+                const pos = getPointerPos(e);
+                setGridView(gridViewZoom, gridGesture.startPanX + pos.x - gridGesture.startX, gridGesture.startPanY + pos.y - gridGesture.startY);
+            } else if (gridGesture.mode === 'vertex') {
+                if (e.cancelable) e.preventDefault();
+                handlePointerMove(e);
+            }
+        }
+
+        function handleCanvasTouchEnd(e) {
+            if (gridGesture.mode === 'pending-draw' && e.touches.length === 0 && e.changedTouches && e.changedTouches.length) {
+                const pos = getPointerPos(e);
+                if (Math.hypot(pos.x - gridGesture.drawStartX, pos.y - gridGesture.drawStartY) < 14) handlePointerDown(e);
+            }
+            if (gridGesture.mode === 'vertex' || gridGesture.mode === 'pinch') handlePointerUp();
+            if (e.touches.length === 1 && gridGesture.mode === 'pinch') {
+                const rect = canvas.getBoundingClientRect(), t = e.touches[0];
+                gridGesture.mode = 'pan'; gridGesture.startX = t.clientX - rect.left; gridGesture.startY = t.clientY - rect.top;
+                gridGesture.startPanX = gridViewPanX; gridGesture.startPanY = gridViewPanY;
+            } else if (e.touches.length === 0) gridGesture.mode = null;
+        }
+
+        function handleMouseDown(e) {
+            const pos = getPointerPos(e);
+            handlePointerDown(e);
+            if (state.isDrawingCustom || state.draggingIndex !== -1) return;
+            mousePan.active = true; mousePan.startX = pos.x; mousePan.startY = pos.y;
+            mousePan.panX = gridViewPanX; mousePan.panY = gridViewPanY;
+        }
+
+        function handleMouseMove(e) {
+            if (mousePan.active) {
+                const pos = getPointerPos(e);
+                setGridView(gridViewZoom, mousePan.panX + pos.x - mousePan.startX, mousePan.panY + pos.y - mousePan.startY);
+            } else handlePointerMove(e);
+        }
+
+        function handleMouseUp() {
+            mousePan.active = false;
+            handlePointerUp();
+        }
+
+        canvas.addEventListener('mousedown', handleMouseDown);
+        canvas.addEventListener('mousemove', handleMouseMove);
+        window.addEventListener('mouseup', handleMouseUp);
+        canvas.addEventListener('touchstart', handleCanvasTouchStart, { passive: false });
+        canvas.addEventListener('touchmove', handleCanvasTouchMove, { passive: false });
+        window.addEventListener('touchend', handleCanvasTouchEnd, { passive: false });
+        window.addEventListener('touchcancel', handleCanvasTouchEnd, { passive: false });
+
+        window.addEventListener('resize', resizeCanvas);
+
+        window.onload = function () {
+            resizeCanvas();
+            updateRuleDisplay();
+            updateCoordinatesTable();
+            triggerAnimation();
+        };
+    </script>
+</body>
+</html>
