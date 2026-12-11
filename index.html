@@ -110,14 +110,13 @@
         button:focus-visible,select:focus-visible,input:focus-visible { outline:3px solid rgba(124,58,237,.28); outline-offset:2px; }
         @media(max-width:380px) { .page-shell { border-radius:17px; padding:7px!important; gap:5px!important; } .tab-btn { min-height:34px; } .lesson-controls-shell { padding:7px!important; } #coords-table-body td { padding:7px 2px!important; } .coordinate-pair { font-size:14px; gap:2px; } .coordinate-axis { font-size:10px; } }
         @media (min-width:900px) and (min-height:560px) {
-            body { min-height:100dvh; }
-            .page-shell { display:grid!important; grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr); grid-template-rows:auto auto minmax(0,1fr); width:100%; max-width:1600px!important; min-height:100dvh; margin:0 auto; padding:14px!important; gap:10px!important; box-sizing:border-box; }
-            .page-shell > .lesson-tabs, .page-shell > .tool-strip { grid-column:1 / -1; }
-            .page-shell > .lesson-tabs { grid-row:1; }
-            .page-shell > .tool-strip { grid-row:2; }
-            #canvas-wrapper { grid-column:1; grid-row:3; width:100%!important; height:100%!important; min-height:0; align-self:stretch; }
-            .lesson-controls-shell { grid-column:2; grid-row:3; min-width:0; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
-            .coords-section { max-width:1600px; margin:0 auto; }
+            body { height:100dvh; min-height:0; overflow:hidden; }
+            .page-shell { display:grid!important; flex:1 1 auto; grid-template-columns:minmax(0,1.2fr) minmax(340px,.8fr); grid-template-rows:auto auto auto minmax(150px,1fr); width:100%; max-width:1600px!important; height:100dvh; min-height:0; margin:0 auto; padding:14px!important; gap:10px!important; box-sizing:border-box; overflow:hidden; }
+            .page-shell > .lesson-tabs { grid-column:2; grid-row:1; }
+            .page-shell > .tool-strip { grid-column:2; grid-row:2; }
+            #canvas-wrapper { grid-column:1; grid-row:1 / 5; width:min(100%,calc(100dvh - 28px))!important; height:auto!important; max-height:calc(100dvh - 28px); aspect-ratio:1 / 1; min-height:0; flex:0 0 auto!important; justify-self:center; align-self:center; }
+            .lesson-controls-shell { grid-column:2; grid-row:3; min-width:0; min-height:0; overflow:visible; }
+            .coords-section { grid-column:2; grid-row:4; width:100%; max-width:none!important; min-height:0; margin:0; padding:0!important; overflow-y:auto; overscroll-behavior:contain; }
         }
         @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition-duration:.01ms!important; } }
     </style>
@@ -1286,6 +1285,20 @@
             updateCoordinatesTable();
             triggerAnimation();
         };
+    </script>
+    <script>
+        (function () {
+            const desktopLayout = window.matchMedia('(min-width:900px) and (min-height:560px)');
+            const page = document.querySelector('.page-shell');
+            const coordinates = document.querySelector('.coords-section');
+            if (!page || !coordinates) return;
+            function placeCoordinates() {
+                if (desktopLayout.matches && coordinates.parentElement !== page) page.appendChild(coordinates);
+                else if (!desktopLayout.matches && coordinates.parentElement !== document.body) document.body.appendChild(coordinates);
+            }
+            placeCoordinates();
+            desktopLayout.addEventListener('change', placeCoordinates);
+        })();
     </script>
 </body>
 </html>
