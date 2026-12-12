@@ -619,10 +619,8 @@
                 return 'نبدّل س وص';
             }
             if (state.lesson === 'translation') {
-                const action = (value, axis) => value > 0
-                    ? `نضيف ${toArabicDigits(value)} إلى ${axis}`
-                    : (value < 0 ? `نطرح ${toArabicDigits(Math.abs(value))} من ${axis}` : `نبقي ${axis} كما هو`);
-                return `${action(state.translation.dx, 'س')} و${action(state.translation.dy, 'ص')}`;
+                const signedCoordinate = (axis, value) => `${axis}${value >= 0 ? '+' : ''}${toArabicDigits(value)}`;
+                return `${signedCoordinate('س', state.translation.dx)} ، ${signedCoordinate('ص', state.translation.dy)}`;
             }
             if (state.lesson === 'rotation') {
                 let angle = state.rotation.angle % 360;
